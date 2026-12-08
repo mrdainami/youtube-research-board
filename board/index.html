@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Research Board</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <a class="wordmark" href="#outliers"
+          ><span class="mark" aria-hidden="true">▦</span>Research Board</a
+        >
+        <nav aria-label="Workspace" id="nav"></nav>
+        <div class="provider"><span class="dot"></span> Powered by Decodo</div>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <h1 id="heading">Outliers</h1>
+            <p id="subtitle"></p>
+          </div>
+          <div id="tools"></div>
+        </header>
+        <div id="flash" role="status" aria-live="polite"></div>
+        <section id="view" aria-labelledby="heading"></section>
+      </main>
+    </div>
+    <dialog id="detail"><div id="dialog-body"></div></dialog>
+    <dialog id="handoff" aria-label="Agent prompt"><div id="handoff-body"></div></dialog>
+  </body>
+</html>
