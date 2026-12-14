@@ -1,6 +1,6 @@
 ---
 name: research-board
-description: Research YouTube video outliers by topic or creator with Decodo, build an editable brand kit, suggest competitors, and save evidence and notes to a local thumbnail board. Use for setup, brand kit, watchlist, find outliers, or requests to pitch or revise an original video from a research result.
+description: Research YouTube video outliers by topic or creator with Decodo, build an editable brand kit, suggest competitors, and save evidence and notes to a local thumbnail board. Use when asked to open the research board, or for setup, brand kit, watchlist, find outliers, or requests to pitch or revise an original video from a research result.
 ---
 
 # Research Board
@@ -10,7 +10,10 @@ Run commands from the folder containing `research.py`. Python 3.9+ and its stand
 ## Setup
 
 1. Run `python3 research.py status --json`. This makes zero API requests. Report whether the credential is missing, saved but untested, verified on a previous fetch, or denied.
-2. For a new user, launch `python3 research.py setup`. For a returning user, launch `python3 research.py board`. Keep that local server running while they browse. The URL it prints is the board. Setup can be run again.
+2. “Open my research board” is a complete request. Launch it yourself in this workspace and keep the server running. Use `setup` on first setup and `board` when reopening. If the board is already open and working in the requested browser, reuse it.
+   - **Default:** Run `python3 research.py setup` or `python3 research.py board`. Let it open the user’s default browser automatically. Its printed address is for that already-connected browser.
+   - **Local agent side browser:** When opening a side browser, use `python3 research.py setup --browser-file` or `python3 research.py board --browser-file`. Navigate the side browser directly to the printed `file://` address on this computer. The browser opens the board and pairs automatically. Pass only that file address to the browser tool. Never read or paste the launch file contents. Once connected, ordinary board links work in that browser.
+   - **Recovery:** If the preview shows the reconnect message, pair it through the launch file. If it prevents local file navigation, loopback access or top-level navigation, stop the unsuccessful server you just started and run the default-browser command. Handle this for the user. Opening the board needs neither a user-entered passkey nor a Decodo API key.
 3. The viewer enters their own Web Data API key in Settings, or supplies DECODO_API_KEY to the process. Settings writes the key to the private .env beside research.py. Keep credentials out of chat, logs, screenshots and shared ZIPs. The first successful research request verifies access. Invite the user to start with a topic, a brand profile, or a creator.
 4. To prepare a daily refresh at the user's chosen local time, use Settings or `python3 research.py schedule --time 08:00`. Turn it off with `schedule --off`. Each refresh uses at most 40 Decodo requests across followed channels, topics explicitly opted in with add-topic, and the brand channel. One-off searches and suggestions do not subscribe a topic. The user's computer and scheduler must be available.
 

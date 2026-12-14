@@ -1,12 +1,18 @@
 "use strict";
 // Each launch has its own loopback origin and an owner-only entry link.
 const launch = new URLSearchParams(location.hash.slice(1));
+let pendingAccess = launch.get("access") || "";
+if (!/^[A-Za-z0-9_-]{43}$/.test(pendingAccess)) pendingAccess = "";
 if (launch.has("access")) {
-  const access = launch.get("access");
-  if (/^[A-Za-z0-9_-]{43}$/.test(access)) localStorage.setItem("board-access", access);
   history.replaceState(null, "", location.pathname + (launch.get("page") === "settings" ? "#settings" : ""));
 }
-const accessHeaders = () => ({ "X-Board-Token": localStorage.getItem("board-access") || "" });
+let pairedAccess = "";
+try {
+  pairedAccess = localStorage.getItem("board-access") || "";
+} catch {
+  // A restricted preview can still use the private link for this page session.
+}
+const accessHeaders = () => ({ "X-Board-Token": pendingAccess || pairedAccess });
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? "").replace(
@@ -320,8 +326,22 @@ function notify(message, error = false) {
   if ($("dialog-status")) $("dialog-status").textContent = message;
 }
 async function read() {
-  const r = await fetch("/api/state", { cache: "no-store", headers: accessHeaders() });
-  if (r.status === 403) throw Error("Open the private launch link printed by research.py board to connect this browser.");
+  const options = () => ({ cache: "no-store", headers: accessHeaders() });
+  let r = await fetch("/api/state", options());
+  if (r.status === 403 && pendingAccess) {
+    pendingAccess = "";
+    if (pairedAccess) r = await fetch("/api/state", options());
+  }
+  if (r.status === 403) throw Error('This browser needs to reconnect. In your project chat, say “Open my research board.”');
+  if (r.ok && pendingAccess) {
+    pairedAccess = pendingAccess;
+    pendingAccess = "";
+    try {
+      localStorage.setItem("board-access", pairedAccess);
+    } catch {
+      // Keep the verified token in memory while this page is open.
+    }
+  }
   if (!r.ok) throw Error("Could not open this workspace. Reload to reconnect.");
   const state = await r.json();
   if (!state.channel_library)
@@ -406,6 +426,11 @@ function route() {
   render();
 }
 window.addEventListener("hashchange", () => {
+  if (new URLSearchParams(location.hash.slice(1)).has("access")) {
+    // Following a launch link in an already-open tab only changes its fragment.
+    location.reload();
+    return;
+  }
   const [page, id] = location.hash.slice(1).split("/");
   if (page === "ideas" && id) {
     if ($("handoff").open) $("handoff").close();

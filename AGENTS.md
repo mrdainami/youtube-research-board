@@ -1,1 +1,1 @@
-Read [SKILL.md](SKILL.md). Start with `python3 research.py status --json`. Use the workspace CLI for channel reports, score evidence, followed creators and source-specific idea prompts.
+Read [SKILL.md](SKILL.md). Start with `python3 research.py status --json`. For “open my research board”, follow the browser-specific launch instructions in SKILL.md and open it for the user. Use the workspace CLI for channel reports, score evidence, followed creators and source-specific idea prompts.

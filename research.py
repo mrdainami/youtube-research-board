@@ -74,7 +74,10 @@ def parser():
             cmd.add_argument("--json", action="store_true")
         if name in ("setup", "board"):
             cmd.add_argument("--port", type=int, default=0)
-            cmd.add_argument("--no-open", action="store_true")
+            launch_mode = cmd.add_mutually_exclusive_group()
+            launch_mode.add_argument("--no-open", action="store_true")
+            launch_mode.add_argument("--browser-file", action="store_true",
+                                     help="Print a private local file address for a side browser.")
         if name in ("follow", "unfollow", "map-channel", "brand-sync"):
             cmd.add_argument("handle")
         if name in ("find-outliers", "suggest"):
@@ -139,7 +142,7 @@ def execute(p):
     if name in ("board", "setup"):
         from server import serve
 
-        serve(p["port"], not p["no_open"], setup=name == "setup")
+        serve(p["port"], not p["no_open"], setup=name == "setup", browser_file=p["browser_file"])
         return
     if name in ("saved", "watchlist"):
         board = state()

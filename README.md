@@ -4,7 +4,7 @@ Find YouTube videos that beat a creator’s typical views, study their openings,
 
 ## Open it
 
-Unzip the folder and open it in a local coding agent. Say **“Set up the research board for me.”** Any agent with filesystem and terminal access can read [SKILL.md](SKILL.md). Claude Code also has project commands for the four workflows.
+Unzip the folder and open it in a local coding agent. Say **“Set up my research system.”** When you come back, say **“Open my research board.”** Your agent opens the board for you. You enter your Decodo key in Settings when you want to fetch live data. Any agent with filesystem and terminal access can read [SKILL.md](SKILL.md). Claude Code also has project commands for the four workflows.
 
 Or open a terminal in this folder and run:
 

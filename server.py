@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
             )
 
 
-def serve(port=0, launch=True, setup=False):
+def serve(port=0, launch=True, setup=False, browser_file=False):
     with tempfile.TemporaryDirectory(prefix="research-board-") as private, LocalServer(
         ("127.0.0.1", port), Handler
     ) as server:
@@ -128,7 +128,7 @@ def serve(port=0, launch=True, setup=False):
         entry = url + "#access=" + server.token
         if setup and state()["status"]["connection"] == "missing":
             entry += "&page=settings"
-        if launch:
+        if launch or browser_file:
             # The launcher can expose its arguments in the system process list.
             # Give it only a filename inside the owner's private temporary directory.
             start = Path(private) / "open.html"
@@ -139,11 +139,14 @@ def serve(port=0, launch=True, setup=False):
             )
             start.chmod(0o600)
             server.start_page = start
-            print(url, flush=True)
-            def open_browser():
-                if not webbrowser.open(start.as_uri()):
-                    print("Open this file in a browser:", start, flush=True)
-            threading.Timer(0.25, open_browser).start()
+            if browser_file:
+                print(start.as_uri(), flush=True)
+            else:
+                print(url, flush=True)
+                def open_browser():
+                    if not webbrowser.open(start.as_uri()):
+                        print("Open this file in a browser:", start, flush=True)
+                threading.Timer(0.25, open_browser).start()
         else:
             print(entry, flush=True)
         try:
