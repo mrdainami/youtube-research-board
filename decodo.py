@@ -1,4 +1,5 @@
 """Decodo Web Data API transport and normalization for public YouTube sources."""
+import codecs
 import base64
 import hashlib
 import json
@@ -257,6 +258,48 @@ def yt_text(obj):
     )
 
 
+def channel_avatar(value):
+    if isinstance(value, dict):
+        value = value.get("url") or value.get("thumbnails")
+    if isinstance(value, list):
+        return next((url for item in value if (url := channel_avatar(item))), "")
+    if isinstance(value, str) and re.fullmatch(
+        r"https://(?:yt3\.googleusercontent\.com|yt3\.ggpht\.com)/[a-zA-Z0-9_=/.-]{1,1024}", value
+    ):
+        return value
+    return ""
+
+
+def public_avatar(channel_handle):
+    # The channel's Open Graph image also works for older imports and API results without photos.
+    from html.parser import HTMLParser
+    from urllib.parse import quote
+
+    class ImageMeta(HTMLParser):
+        avatar = ""
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "meta" and a.get("property") == "og:image":
+                self.avatar = channel_avatar(a.get("content"))
+
+    url = "https://www.youtube.com/" + quote(handle(channel_handle), safe="@")
+    try:
+        req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with build_opener(NoRedirects()).open(req, timeout=5) as response:
+            parser = ImageMeta()
+            decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+            for _ in range(40):
+                chunk = response.read(65536)
+                if not chunk:
+                    break
+                parser.feed(decoder.decode(chunk))
+                if parser.avatar:
+                    break
+            return parser.avatar
+    except (OSError, ValueError):
+        return ""
+
+
 def channel(channel_handle, limit=20):
     obj = scrape("youtube_channel", channel_handle, parse=True, limit=limit)
     if not isinstance(obj, dict) or not isinstance(obj.get("videos"), list):
@@ -285,6 +328,8 @@ def channel(channel_handle, limit=20):
         "channel_id": obj.get("id"),
         "name": obj.get("name") or channel_handle,
         "description": obj.get("description", ""),
+        "avatar": next((url for key in ("avatar", "avatar_url", "channel_avatar", "thumbnail", "thumbnails")
+                        if (url := channel_avatar(obj.get(key)))), ""),
         "subscribers": number(obj.get("subscriber_count")),
         "views": number(obj.get("view_count")),
         "uploads": number(obj.get("video_count")),

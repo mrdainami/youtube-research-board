@@ -17,8 +17,9 @@ Use Python 3.9 or newer. On Windows use `py -3 research.py setup`. Setup opens t
 1. Click **Connect Decodo**. Get your **Web Data API** key from the [Decodo dashboard](https://dashboard.decodo.com/), then enter it in Settings. Your first live request tests the key.
 2. Enter your YouTube handle in **My channel**. Explore My videos, then use Brand kit to research and confirm your audience, topics, formats and style. Ask the agent “How are my long-form videos doing?” It reads the same ranked videos as the board.
 3. Search a topic in **Outliers**, or use **Watchlist → Creators** to suggest competitors. Inspect the multiplier, median, peer count and comparison method. **Add competitor** tracks the channel and evidence. **Save reference** bookmarks the video in Swipe file.
-4. Click **Create idea** and **Copy prompt** on any result. Paste into your agent with this folder open. The agent saves a finished pitch in My ideas with the linked source. Copy as many prompts as you like; each identifies its own video.
-5. To start in chat, say “Turn the second outlier into an idea for my audience.” Open the returned link to edit the pitch, or choose **Revise in chat**. Reusing a prompt returns the same saved idea.
+4. In Watchlist, use **View videos** to filter a creator’s imported uploads by date, title/topic, format or score. **Check for new uploads** fetches their latest videos.
+5. Click **Explore ideas → Copy prompt** on a video, or start with a topic under **My ideas → Explore a new idea**. Paste the prompt into your project chat. From chat you can also ask “Give me three angles from the second outlier for my audience.”
+6. Choose an angle and say what to change. The agent saves your chosen title, hook and demo in **My ideas** and gives you the link. Set a goal in **My channel → Brand kit** to guide the suggestions.
 6. One-time searches stay in the search history. Use **Add topic** to include a topic in refreshes. Each refresh uses up to 40 Decodo requests. Enable **Morning refresh** in Settings if desired. It uses macOS LaunchAgents, a Linux systemd user timer, or Windows Task Scheduler. A saved key, the same workspace path and an available user scheduler are required. Timing after sleep depends on the operating system. Turn the schedule off before moving the folder.
 
 ## Reading My channel

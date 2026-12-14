@@ -94,7 +94,7 @@ def resolved(run, by_id):
     return result
 
 
-def context(db, vid, run_id, context_id=None):
+def context(db, vid, run_id, context_id=None, *, explore=False, topic=None):
     if context_id:
         ctx = store.get(db, "pitch-context", context_id)
         if not ctx or ctx["source"]["id"] != vid:
@@ -102,6 +102,8 @@ def context(db, vid, run_id, context_id=None):
         return ctx
     rows = store.ranked(db)
     current = next((snapshot(r) for r in rows if r["id"] == vid), None)
+    if topic:
+        current = {"id": vid, "kind": "topic", "title": topic}
     if not current:
         raise ValueError("Source video is missing from this workspace.")
     brand = store.get(db, "config", "brand", {})
@@ -112,7 +114,7 @@ def context(db, vid, run_id, context_id=None):
         store.put(db, "config", "workspace", workspace)
     ctx = dict(
         workspace=workspace,
-        request_id=workspace + "-" + vid,
+        request_id=workspace + "-" + (uuid4().hex if explore else vid),
         source=current,
         at_search=source(db, vid, run_id) if run_id else None,
         run=run_id,
@@ -121,6 +123,7 @@ def context(db, vid, run_id, context_id=None):
             for k in (
                 "handle",
                 "audience",
+                "goal",
                 "topics",
                 "formats",
                 "style",
@@ -143,9 +146,10 @@ def create(db, params):
     ctx = context(db, params["id"], params.get("run"), params.get("context_id"))
     if params.get("request_id") != ctx["request_id"]:
         raise ValueError("Use the request ID and workspace from the copied prompt.")
-    existing = next(
-        (i for i in all_drafts(db) if i["source"]["id"] == params["id"]), None
-    )
+    legacy = ctx["request_id"] == ctx["workspace"] + "-" + params["id"]
+    existing = next((i for i in all_drafts(db)
+                     if i.get("provenance", {}).get("request_id") == ctx["request_id"]
+                     or (legacy and i["source"]["id"] == params["id"])), None)
     if existing and existing["status"] != "awaiting_pitch":
         return activate(db, existing)
     item = {

@@ -150,7 +150,7 @@ def state():
         }
 
 
-def fetch_channel(h, follow=False, details=False, full=False):
+def fetch_channel(h, follow=False, details=False, full=False, photo=False):
     with store.connect() as db:
         previous = store.get(db, "channel", h, {})
     limit = max(20, previous.get("uploads") or 20) if full else 20
@@ -177,6 +177,10 @@ def fetch_channel(h, follow=False, details=False, full=False):
                 raise
             except (ValueError, OSError) as err:
                 warnings.append(str(err))
+    if (photo or follow) and not (
+        profile.get("avatar") or previous.get("avatar")
+    ):
+        profile["avatar"] = decodo.public_avatar(h)
     videos = list(catalog.values())
     if full and total and len(videos) < total:
         warnings.append(f"Returned {len(videos)} of {total} reported uploads.")
@@ -185,6 +189,8 @@ def fetch_channel(h, follow=False, details=False, full=False):
     profile["checked"] = store.now()
     profile["imported"] = [v["id"] for v in videos]
     with store.connect() as db:
+        profile["added"] = sum(not store.get(db, "video", vid) for vid in catalog)
+        profile["avatar"] = profile.get("avatar") or previous.get("avatar", "")
         store.put(db, "channel", h, profile)
         if follow and not store.get(db, "watch", h):
             store.put(db, "watch", h, {"handle": h})
@@ -570,6 +576,10 @@ def find_outliers(p, live=True):
 
 
 def action(name, p):
+    if name == "explore-topic":
+        topic = field(p, "topic", True, 500)
+        with store.connect() as db:
+            return ideas.context(db, "topic", "", explore=True, topic=topic)
     if name in ("channel-report", "idea-context", "create-idea"):
         with store.connect() as db:
             if name == "channel-report":
@@ -616,7 +626,8 @@ def action(name, p):
                 return report
             if name == "idea-context":
                 return ideas.context(
-                    db, field(p, "id", True), field(p, "run"), field(p, "context_id")
+                    db, field(p, "id", True), field(p, "run"), field(p, "context_id"),
+                    explore=p.get("explore") is True
                 )
             return ideas.create(db, p)
     if name in ("add-topic", "remove-topic"):
@@ -694,7 +705,14 @@ def action(name, p):
             profile = store.get(db, "channel", h, {})
             run = store.get(db, "search", field(p, "run"), {})
         if not profile:
-            profile = fetch_channel(h)
+            profile = fetch_channel(h, follow=True)
+        elif not profile.get("avatar"):
+            avatar = decodo.public_avatar(h)
+            if avatar:
+                with store.connect() as db:
+                    profile = store.get(db, "channel", h)
+                    profile["avatar"] = avatar
+                    store.put(db, "channel", h, profile)
         with store.connect() as db:
             item = store.get(db, "watch", h, {"handle": h})
             if evidence and not item.get("evidence"):
@@ -708,6 +726,17 @@ def action(name, p):
                 )
             store.put(db, "watch", h, item)
         return {**profile, **item}
+    if name == "check-uploads":
+        h = decodo.handle(field(p, "handle", True))
+        with store.connect() as db:
+            if not store.get(db, "watch", h):
+                raise ValueError("Follow this creator first.")
+        profile = fetch_channel(h, photo=True)
+        count = profile["added"]
+        return {"added": count, "message": (
+            f"Added {count} new uploads from {h}." if count else
+            f"{h} is up to date. No new uploads found in the latest check."
+        )}
     if name == "map-channel":
         return map_channel(decodo.handle(field(p, "handle", True)))
     if name == "unfollow":
@@ -730,8 +759,8 @@ def action(name, p):
                 raise ValueError("Your brand kit changed. Reload the board before saving.")
             values = {
                 k: field(p, k, limit=2000)
-                for k in ("audience", "topics", "formats", "style")
-                if k in p
+                for k in ("audience", "goal", "topics", "formats", "style")
+                if k in p and (k != "goal" or name == "brand")
             }
             if "evidence" in p:
                 ids = list(dict.fromkeys(field(p, "evidence").split()))

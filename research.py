@@ -14,6 +14,8 @@ def parser():
         "remove-topic",
         "idea-context",
         "create-idea",
+        "explore-topic",
+        "check-uploads",
         "brand-proposal",
         "research-stats",
         "status",
@@ -58,7 +60,7 @@ def parser():
             cmd.add_argument(
                 "--format", choices=("all", "video", "short"), default="all"
             )
-        if name in ("add-topic", "remove-topic"):
+        if name in ("add-topic", "remove-topic", "explore-topic"):
             cmd.add_argument("topic")
         if name == "follow":
             cmd.add_argument("--id")
@@ -68,6 +70,8 @@ def parser():
         if name in ("idea-context", "create-idea"):
             cmd.add_argument("--context-id")
             cmd.add_argument("--run")
+        if name == "idea-context":
+            cmd.add_argument("--explore", action="store_true")
         if name == "create-idea":
             cmd.add_argument("--request-id", required=True)
         if name == "status":
@@ -78,7 +82,7 @@ def parser():
             launch_mode.add_argument("--no-open", action="store_true")
             launch_mode.add_argument("--browser-file", action="store_true",
                                      help="Print a private local file address for a side browser.")
-        if name in ("follow", "unfollow", "map-channel", "brand-sync"):
+        if name in ("follow", "unfollow", "map-channel", "check-uploads", "brand-sync"):
             cmd.add_argument("handle")
         if name in ("find-outliers", "suggest"):
             cmd.add_argument("topic", nargs="?")
@@ -113,6 +117,8 @@ def parser():
                 help="Fetch missing durations for watched uploads",
             )
         if name in ("brand", "brand-proposal"):
+            if name == "brand":
+                cmd.add_argument("--goal")
             cmd.add_argument("--style")
             cmd.add_argument("--formats")
             cmd.add_argument("--evidence")

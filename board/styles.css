@@ -1101,3 +1101,23 @@ button,
     flex: 1;
   }
 }
+
+.watch-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  align-items: end;
+}
+.watch-filters label { max-width: none; }
+.watch-filters input, .select-box { width: 100%; }
+.select-box > select { padding-inline: 12px 40px; }
+.creator-profile { display: grid; gap: 10px; }
+.creator-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.creator-head h3, .creator-head small { overflow-wrap: anywhere; }
+.creator-photo {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  width: 54px; height: 54px; flex: none; border-radius: 50%;
+  background: #343931; color: var(--accent); font-size: 22px;
+}
+.creator-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.topic-idea summary { cursor: pointer; font-weight: 650; }
+.topic-idea[open] summary { margin-bottom: 14px; }
